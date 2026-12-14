@@ -81,7 +81,7 @@ Restart TRNSYS Studio, then find the component under:
 | 19 | Minute of Hour | `0`–`59` |
 | 20 | Second of Minute | `0`–`59` |
 | 21 | Is New Day | `1` on the first timestep inside a new day, else `0` |
-| 22 | Is New Week | `1` on the first timestep inside a new week (Monday), else `0` |
+| 22 | Is New Week | `1` on the first timestep inside a new week (Monday), or a new year in Mode 2, else `0` |
 | 23 | Is New Month | `1` on the first timestep inside a new month, else `0` |
 | 24 | Is New Year | `1` on the first timestep inside a new year, else `0` |
 | 25 | Hour of Simulation | Hours since the simulation start (`TIME - START`), fractional |

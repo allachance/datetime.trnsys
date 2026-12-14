@@ -2,28 +2,32 @@ import std/unittest
 
 import ../src/datetime
 
+func at(time: float, mode = smAccumulate, year = 2025, start = 0.0, step = 1.0): array[DatetimeOutput, float] =
+  datetimeOutputs(time, start, step, mode, year)
+
 suite "Excel serial date":
   test "matches the reference simulation output":
-    check excelSerialDatetime(0.25, smAccumulate, 2025) == 45658.010416666664
-    check excelSerialDatetime(167.75, smAccumulate, 2025) == 45664.989583333336
-    check excelSerialDatetime(8759.75, smAccumulate, 2025) == 46022.989583333336
+    check at(0.25)[dtSerialDate] == 45658.010416666664
+    check at(167.75)[dtSerialDate] == 45664.989583333336
+    check at(8759.75)[dtSerialDate] == 46022.989583333336
 
   test "accumulates or loops past the reference year":
-    check excelSerialDatetime(8760.0, smAccumulate, 2025) == 46023.0 # 2026-01-01
-    check excelSerialDatetime(8760.0, smLoop, 2025) == 45658.0 # 2025-01-01
+    check at(8760.0)[dtSerialDate] == 46023.0 # 2026-01-01
+    check at(8760.0, smLoop)[dtSerialDate] == 45658.0 # 2025-01-01
 
   test "skips February 29 in leap years":
-    check excelSerialDatetime(58 * 24.0, smLoop, 2024) == 45350.0 # 2024-02-28
-    check excelSerialDatetime(59 * 24.0, smLoop, 2024) == 45352.0 # 2024-03-01
-    check excelSerialDatetime(59 * 24.0, smLoop, 2100) == 73110.0 # 2100-03-01, not a leap year
+    check at(58 * 24.0, smLoop, 2024)[dtSerialDate] == 45350.0 # 2024-02-28
+    check at(59 * 24.0, smLoop, 2024)[dtSerialDate] == 45352.0 # 2024-03-01
+    check at(59 * 24.0, smLoop, 2100)[dtSerialDate] == 73110.0 # 2100-03-01, not a leap year
+
+  test "absorbs float error like the calendar outputs":
+    check at(59 * 24.0 - 1e-10, smLoop, 2024)[dtSerialDate] == 45352.0 # Not February 29
+    check at(8760.0 - 1e-10, smLoop, 2025)[dtSerialDate] == 45658.0 # Loops, not 2026-01-01
 
 suite "Datetime outputs":
-  func at(time: float, mode = smAccumulate, year = 2025, start = 0.0, step = 1.0): array[DatetimeOutput, float] =
-    datetimeOutputs(time, start, step, mode, year)
-
   test "splits a time into calendar values":
     let o = at(13.5) # 2025-01-01 13:30, a Wednesday
-    check o[dtSerialDate] == excelSerialDatetime(13.5, smAccumulate, 2025)
+    check o[dtSerialDate] == 45658.5625
     check o[dtUnixTimestamp] == 1735738200
     check o[dtYear] == 2025
     check o[dtQuarterOfYear] == 1
@@ -96,6 +100,9 @@ suite "Datetime outputs":
     check at(24.5, step = 0.25)[dtIsNewDay] == 0
     check at(5 * 24.0 + 1)[dtIsNewWeek] == 1 # Monday 2025-01-06
     check at(4 * 24.0 + 1)[dtIsNewWeek] == 0
+    check at(8761.0)[dtIsNewWeek] == 0 # Thursday 2026-01-01: same week as Wednesday
+    check at(8761.0, smLoop)[dtIsNewWeek] == 1 # The loop restarts weekdays
+    check at(8762.0, smLoop)[dtIsNewWeek] == 0
     check at(31 * 24.0 + 1)[dtIsNewMonth] == 1 # February 1
     check at(31 * 24.0 + 2)[dtIsNewMonth] == 0
     check at(8761.0)[dtIsNewYear] == 1
