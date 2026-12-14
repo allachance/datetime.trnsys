@@ -1,9 +1,9 @@
 import std/strutils
 
 # Package
-version = "0.3.0"
+version = "0.4.0"
 author = "Alex Lachance"
-description = "Converts TRNSYS simulation time into Excel serial datetimes"
+description = "Converts TRNSYS simulation time into an Excel serial datetime and calendar values"
 license = "MIT"
 srcDir = "src"
 
@@ -31,7 +31,7 @@ const
   cacheDir = "build/nimcache"
   distDir = "dist"
   proformaDir = "build/proformas"
-  studioCategory = "Utility (Addons)/Excel Serial Datetime"
+  studioCategory = "Utility (Addons)/Datetime"
   zigcc = "scripts/zigcc.bat"
 
   releaseMode = Mode(name: "release", flags: @["-d:release", "--opt:speed"], dirPrefix: "ReleaseDLLs")
@@ -105,7 +105,7 @@ task dist, "Build all DLLs and the trn package":
 task deploy, "Build the trn package and install it":
   compileAllDlls()
   buildPackage()
-  exec "trn install " & distDir & "/excel_datetime-" & version & "-x64.trnpkg"
+  exec "trn install " & distDir & "/datetime-" & version & "-x64.trnpkg"
 
 task release64, "Build the 64-bit release DLL":
   compileDll(releaseMode, x64)

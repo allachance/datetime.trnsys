@@ -1,10 +1,10 @@
 [package]
-name = "excel-datetime"
-version = "0.3.0" # keep in sync with type3800.nimble
-description = "Converts TRNSYS simulation time into Excel serial datetimes"
+name = "datetime"
+version = "0.4.0" # keep in sync with type3800.nimble
+description = "Converts TRNSYS simulation time into an Excel serial datetime and calendar values"
 author = "Alex Lachance"
 license = "MIT"
-repository = "https://github.com/allachance/excel-datetime.trnsys"
+repository = "https://github.com/allachance/datetime.trnsys"
 types = ["3800"]
 readme = "README.md"
 license-files = ["LICENSE"]
