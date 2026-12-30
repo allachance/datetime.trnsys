@@ -8,13 +8,15 @@ type
     smAccumulate = 1 ## Time accumulates over multiple years from the reference year.
     smLoop = 2 ## Time loops within the reference year.
 
-  DatetimeOutput* = enum
-    ## Type outputs, in TRNSYS output order. Never reorder: decks link outputs by number.
-    dtSerialDate, dtUnixTimestamp, dtYear, dtQuarterOfYear, dtSeason, dtMonthOfYear, dtWeekOfYear,
-    dtDayOfYear, dtDecimalDayOfYear, dtDayOfMonth, dtDayOfWeek, dtDaysInMonth, dtIsWeekend,
-    dtHourOfYear, dtHourOfDay, dtDecimalHourOfDay, dtMinuteOfYear, dtMinuteOfDay,
-    dtMinuteOfHour, dtSecondOfMinute, dtIsNewDay, dtIsNewWeek, dtIsNewMonth, dtIsNewYear,
-    dtHourOfSimulation, dtDayOfSimulation, dtMonthOfSimulation, dtYearOfSimulation
+  DatetimeOutputs* = object
+    ## Type outputs, as TRNSYS reals.
+    serialDate*, unixTimestamp*: float
+    year*, quarterOfYear*, season*, monthOfYear*, weekOfYear*, dayOfYear*: float
+    decimalDayOfYear*, dayOfMonth*, dayOfWeek*, daysInMonth*, isWeekend*: float
+    hourOfYear*, hourOfDay*, decimalHourOfDay*, minuteOfYear*: float
+    minuteOfDay*, minuteOfHour*, secondOfMinute*: float
+    isNewDay*, isNewWeek*, isNewMonth*, isNewYear*: float
+    hourOfSimulation*, dayOfSimulation*, monthOfSimulation*, yearOfSimulation*: float
 
   Calendar = object
     ## A TRNSYS-calendar instant. `month` is zero-based.
@@ -70,7 +72,7 @@ func serialDate(c: Calendar): float =
   float(januaryFirst + c.dayOfYear - 1 + leapDay) + float(c.msOfDay) / float(MsPerDay)
 
 func datetimeOutputs*(time, startTime, timestep: float, mode: SerialMode,
-    referenceYear: int): array[DatetimeOutput, float] =
+    referenceYear: int): DatetimeOutputs =
   ## All type outputs at simulation `time` (hours). Apart from the serial date and Unix
   ## timestamp, they follow the TRNSYS calendar.
   let
@@ -82,8 +84,8 @@ func datetimeOutputs*(time, startTime, timestep: float, mode: SerialMode,
     prevStart = calendar(toMs(time - 2 * timestep), mode, referenceYear)
     isNewDay = stepStart.day != prevStart.day
     isNewYear = stepStart.yearIndex != prevStart.yearIndex
-    isNewWeek = (mode == smLoop and isNewYear) or isNewDay and
-      (stepStart.dayOfWeek == 1 or stepStart.dayOfWeek < prevStart.dayOfWeek)
+    isNewWeek = (mode == smLoop and isNewYear) or (isNewDay and
+      (stepStart.dayOfWeek == 1 or stepStart.dayOfWeek < prevStart.dayOfWeek))
     isNewMonth = isNewYear or stepStart.month != prevStart.month
     # ISO week: the week of the year holding this week's Thursday.
     thursday = now.dayOfYear - now.dayOfWeek + 4
@@ -93,32 +95,33 @@ func datetimeOutputs*(time, startTime, timestep: float, mode: SerialMode,
       else: (thursday - 1) div 7 + 1
     serialDate = now.serialDate
 
-  result = [
-    dtSerialDate: serialDate,
-    dtUnixTimestamp: round((serialDate - UnixEpoch) * float(MsPerDay)) / 1000.0,
-    dtYear: float(now.year),
-    dtQuarterOfYear: float(now.month div 3 + 1),
-    dtSeason: float((now.month + 1) mod 12 div 3 + 1),
-    dtMonthOfYear: float(now.month + 1),
-    dtWeekOfYear: float(weekOfYear),
-    dtDayOfYear: float(now.dayOfYear),
-    dtDecimalDayOfYear: 1.0 + float(now.msOfYear) / float(MsPerDay),
-    dtDayOfMonth: float(now.dayOfMonth),
-    dtDayOfWeek: float(now.dayOfWeek),
-    dtDaysInMonth: float(DaysPerMonth[now.month]),
-    dtIsWeekend: float(ord(now.dayOfWeek >= 6)),
-    dtHourOfYear: float(now.msOfYear) / float(MsPerHour),
-    dtHourOfDay: float(now.msOfDay div MsPerHour),
-    dtDecimalHourOfDay: float(now.msOfDay) / float(MsPerHour),
-    dtMinuteOfYear: float(now.msOfYear) / float(MsPerMinute),
-    dtMinuteOfDay: float(now.msOfDay div MsPerMinute),
-    dtMinuteOfHour: float(now.msOfDay div MsPerMinute mod 60),
-    dtSecondOfMinute: float(now.msOfDay div 1000 mod 60),
-    dtIsNewDay: float(ord(isNewDay)),
-    dtIsNewWeek: float(ord(isNewWeek)),
-    dtIsNewMonth: float(ord(isNewMonth)),
-    dtIsNewYear: float(ord(isNewYear)),
-    dtHourOfSimulation: float(ms - startMs) / float(MsPerHour),
-    dtDayOfSimulation: float(now.day - start.day + 1),
-    dtMonthOfSimulation: float((now.yearIndex - start.yearIndex) * 12 + now.month - start.month + 1),
-    dtYearOfSimulation: float(now.yearIndex - start.yearIndex + 1)]
+  result = DatetimeOutputs(
+    serialDate: serialDate,
+    unixTimestamp: round((serialDate - UnixEpoch) * float(MsPerDay)) / 1000.0,
+    year: float(now.year),
+    quarterOfYear: float(now.month div 3 + 1),
+    season: float((now.month + 1) mod 12 div 3 + 1),
+    monthOfYear: float(now.month + 1),
+    weekOfYear: float(weekOfYear),
+    dayOfYear: float(now.dayOfYear),
+    decimalDayOfYear: 1.0 + float(now.msOfYear) / float(MsPerDay),
+    dayOfMonth: float(now.dayOfMonth),
+    dayOfWeek: float(now.dayOfWeek),
+    daysInMonth: float(DaysPerMonth[now.month]),
+    isWeekend: float(ord(now.dayOfWeek >= 6)),
+    hourOfYear: float(now.msOfYear) / float(MsPerHour),
+    hourOfDay: float(now.msOfDay div MsPerHour),
+    decimalHourOfDay: float(now.msOfDay) / float(MsPerHour),
+    minuteOfYear: float(now.msOfYear) / float(MsPerMinute),
+    minuteOfDay: float(now.msOfDay div MsPerMinute),
+    minuteOfHour: float(now.msOfDay div MsPerMinute mod 60),
+    secondOfMinute: float(now.msOfDay div 1000 mod 60),
+    isNewDay: float(ord(isNewDay)),
+    isNewWeek: float(ord(isNewWeek)),
+    isNewMonth: float(ord(isNewMonth)),
+    isNewYear: float(ord(isNewYear)),
+    hourOfSimulation: float(ms - startMs) / float(MsPerHour),
+    dayOfSimulation: float(now.day - start.day + 1),
+    monthOfSimulation:
+      float((now.yearIndex - start.yearIndex) * 12 + now.month - start.month + 1),
+    yearOfSimulation: float(now.yearIndex - start.yearIndex + 1))

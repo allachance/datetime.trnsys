@@ -1,0 +1,14 @@
+# Python environment for proformas/type3800.py and scripts/decks.py only. The Type itself is built by type3800.nimble.
+[project]
+name = "datetime-trnsys-proforma"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["trncode"]
+
+[tool.uv.sources]
+trncode = { path = "../../TRNCode", editable = true }
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+reportUnusedCallResult = false

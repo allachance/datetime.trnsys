@@ -26,7 +26,7 @@ proc TYPE3800() {.cdecl, exportc: "TYPE3800", dynlib.} =
     setNumberOfParameters(2)
     setNumberOfInputs(0)
     setNumberOfDerivatives(0)
-    setNumberOfOutputs(cint(DatetimeOutput.high.ord + 1))
+    setNumberOfOutputs(28)
     setIterationMode(1)
     setNumberStoredVariables(0, 0)
     setNumberOfDiscreteControls(0)
@@ -46,12 +46,6 @@ proc TYPE3800() {.cdecl, exportc: "TYPE3800", dynlib.} =
     # Valid parameters: fall through so the start time gets real outputs.
 
   # ------------------------------------------------------------
-  # RE-READ PARAMETERS
-  # ------------------------------------------------------------
-  if getIsReReadParameters() != 0:
-    discard
-
-  # ------------------------------------------------------------
   # MAIN CODE
   # ------------------------------------------------------------
   # Parameters are read on every call because a deck may hold several Type3800 units.
@@ -61,5 +55,31 @@ proc TYPE3800() {.cdecl, exportc: "TYPE3800", dynlib.} =
     outputs = datetimeOutputs(getSimulationTime(), getSimulationStartTime(),
       getSimulationTimeStep(), mode, referenceYear)
 
-  for output, value in outputs:
-    setOutputValue(cint(ord(output) + 1), value)
+  setOutputValue(1, outputs.serialDate)
+  setOutputValue(2, outputs.unixTimestamp)
+  setOutputValue(3, outputs.year)
+  setOutputValue(4, outputs.quarterOfYear)
+  setOutputValue(5, outputs.season)
+  setOutputValue(6, outputs.monthOfYear)
+  setOutputValue(7, outputs.weekOfYear)
+  setOutputValue(8, outputs.dayOfYear)
+  setOutputValue(9, outputs.decimalDayOfYear)
+  setOutputValue(10, outputs.dayOfMonth)
+  setOutputValue(11, outputs.dayOfWeek)
+  setOutputValue(12, outputs.daysInMonth)
+  setOutputValue(13, outputs.isWeekend)
+  setOutputValue(14, outputs.hourOfYear)
+  setOutputValue(15, outputs.hourOfDay)
+  setOutputValue(16, outputs.decimalHourOfDay)
+  setOutputValue(17, outputs.minuteOfYear)
+  setOutputValue(18, outputs.minuteOfDay)
+  setOutputValue(19, outputs.minuteOfHour)
+  setOutputValue(20, outputs.secondOfMinute)
+  setOutputValue(21, outputs.isNewDay)
+  setOutputValue(22, outputs.isNewWeek)
+  setOutputValue(23, outputs.isNewMonth)
+  setOutputValue(24, outputs.isNewYear)
+  setOutputValue(25, outputs.hourOfSimulation)
+  setOutputValue(26, outputs.dayOfSimulation)
+  setOutputValue(27, outputs.monthOfSimulation)
+  setOutputValue(28, outputs.yearOfSimulation)

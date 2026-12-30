@@ -1,6 +1,6 @@
 [package]
 name = "datetime"
-version = "0.4.0" # keep in sync with type3800.nimble
+version = "0.5.0"
 description = "Converts TRNSYS simulation time into an Excel serial datetime and calendar values"
 author = "Alex Lachance"
 license = "MIT"
@@ -10,11 +10,6 @@ readme = "README.md"
 license-files = ["LICENSE"]
 
 [x64]
-release-dll = "build/dll/x64/ReleaseDLLs/type3800.dll"
-debug-dll = "build/dll/x64/DebugDLLs/type3800.dll"
-proformas = "build/proformas/x64"
-
-[x86]
-release-dll = "build/dll/x86/ReleaseDLLs/type3800.dll"
-debug-dll = "build/dll/x86/DebugDLLs/type3800.dll"
-proformas = "build/proformas/x86"
+release-dll = "build/dll/ReleaseDLLs/type3800.dll"
+debug-dll = "build/dll/DebugDLLs/type3800.dll"
+proformas = "build/proformas"
