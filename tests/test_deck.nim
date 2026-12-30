@@ -1,14 +1,17 @@
 ## Runs decks in TRNSYS, which loads the installed Type3800: run `nimble deploy` first.
 ## The trnrun library downloads its own executables on first use. `nimble decks` writes the valid deck.
 
-import std/[math, os, strformat, strutils, tables, unittest]
+import std/[math, os, strformat, strutils, tables, times, unittest]
 
 import trnrun
 
 const
   TrnExe = "C:/TRNSYS18/Exe/TrnEXE64.exe"
+  InstalledDll = "C:/TRNSYS18/UserLib/ReleaseDLLs/type3800.dll"
   TestsDir = currentSourcePath().parentDir
-  ValidDeck = TestsDir / "test_datetime.dck"
+  BuiltDll = TestsDir.parentDir / "build/dll/ReleaseDLLs/type3800.dll"
+  DllSources = ["src/type3800.nim", "src/datetime.nim", "vendor/trnsys.nim"]
+  ValidDeck = TestsDir / "test_deck.dck"
   RunsDir = TestsDir.parentDir / "build" / "tests" ## For the bad decks.
 
   Times = [1416.5, 1477.5, 1512.5, 8760.5]
@@ -103,13 +106,21 @@ template checkBadParameter(deckFile, problem: string) =
       check problem in log.information.get("")
 
 suite "TRNSYS deck":
+  test "the installed Type3800 is up to date":
+    checkpoint "Run `nimble deploy`: the other tests would run an old Type3800"
+    require fileExists(BuiltDll) and fileExists(InstalledDll)
+    for source in DllSources:
+      checkpoint source
+      check getLastModificationTime(TestsDir.parentDir / source) <= getLastModificationTime(BuiltDll)
+    check sameFileContent(BuiltDll, InstalledDll)
+
   test "runs without errors and prints the expected value of every output":
     let sim = run(ValidDeck)
     require sim.succeeded == some(true)
     check sim.fatals == 0
     let
-      accumulate = readPrinter(TestsDir / "test_datetime_accumulate.out")
-      loop = readPrinter(TestsDir / "test_datetime_loop.out")
+      accumulate = readPrinter(TestsDir / "test_deck_accumulate.out")
+      loop = readPrinter(TestsDir / "test_deck_loop.out")
     check accumulate[Times[0]].len == Expected.len + 1 # And TIME.
     for (name, values) in Expected:
       for i, time in Times:

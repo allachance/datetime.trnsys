@@ -9,7 +9,12 @@ srcDir = "src"
 
 # Dependencies
 requires "nim >= 2.2.12"
-taskRequires "test", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.0"
+taskRequires "test", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
+# For the scripts that call TRNCode, a Python package.
+taskRequires "dist", "nimpy >= 0.2.1"
+taskRequires "deploy", "nimpy >= 0.2.1"
+taskRequires "example", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
+taskRequires "decks", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
 
 # Config
 type
@@ -23,6 +28,7 @@ const
   dllFile = dllName & ".dll"
   dllDir = "build/dll"
   cacheDir = "build/nimcache"
+  scriptDir = "build/scripts"
   distDir = "dist"
   proformaDir = "build/proformas"
   studioCategory = "Utility (Addons)/Datetime"
@@ -69,6 +75,18 @@ proc compileAllDlls() =
   compileDll(releaseMode)
   compileDll(debugMode)
 
+proc runScript(file: string, packages: seq[string], args = "") =
+  ## Runs a Nim script with its `packages`; Nimble does not pass those of `taskRequires` to `nim`.
+  var paths = ""
+  for package in packages:
+    let (output, code) = gorgeEx("nimble path " & package)
+    if code != 0:
+      quit("Cannot find " & package & ": " & output)
+    # One line per installed copy, newest version first.
+    paths.add " --path:\"" & output.strip().splitLines()[0] & "\""
+  exec "nim c -r --hints:off" & paths & " --nimcache:" & cacheDir & "/scripts --outdir:" & scriptDir & " " & file &
+    " " & args
+
 proc buildPackage() =
   if "version = \"" & version & "\"" notin readFile("trn.toml"):
     quit("trn.toml version must match type3800.nimble: " & version)
@@ -80,8 +98,8 @@ proc buildPackage() =
   # trn mirrors this folder into Studio/Proformas, where subfolders are the categories.
   let dir = proformaDir & "/" & studioCategory
   mkDir dir
-  cpFile "proformas/Type3800.bmp", dir & "/Type3800.bmp"
-  exec "uv run proformas/type3800.py \"" & dir & "/Type3800.xmltmf\""
+  cpFile "assets/Type3800.bmp", dir & "/Type3800.bmp"
+  runScript("src/proforma.nim", @["nimpy"], "\"" & dir & "/Type3800.xmltmf\"")
 
   exec "trn build"
 
@@ -98,8 +116,15 @@ task deploy, "Build the trn package and install it":
   buildPackage()
   exec "trn install " & distDir & "/datetime-" & version & "-x64.trnpkg"
 
-task decks, "Write the example and test decks, from the installed proforma":
-  exec "uv run scripts/decks.py"
+proc runExample() =
+  runScript("examples/datetime.nim", @["nimpy", "trnrun"])
+
+task example, "Write the example deck, from the installed proforma, and run it":
+  runExample()
+
+task decks, "Write the example and test decks, from the installed proforma, and run the example":
+  runExample()
+  runScript("tests/write_deck.nim", @["nimpy"])
 
 task release64, "Build the 64-bit release DLL":
   compileDll(releaseMode)

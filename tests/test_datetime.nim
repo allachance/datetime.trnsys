@@ -60,14 +60,39 @@ suite "Datetime outputs":
     check at(12.9999999999).hourOfDay == 13
     check at(0.1 + 0.2).secondOfMinute == 0 # 00:18:00
 
+  test "counts seconds":
+    let o = at(13 + 754 / 3600) # 13:12:34
+    check o.minuteOfHour == 12
+    check o.secondOfMinute == 34
+
   test "weekends and month ends":
-    check at(3 * 24.0 + 1).isWeekend == 1 # Saturday 2025-01-04
+    check at(2 * 24.0 + 1).isWeekend == 0 # Friday 2025-01-03
+    check at(3 * 24.0 + 1).isWeekend == 1 # Saturday
+    check at(4 * 24.0 + 1).isWeekend == 1 # Sunday
+    check at(5 * 24.0 + 1).isWeekend == 0 # Monday
     let o = at(364 * 24.0 + 12) # 2025-12-31
     check o.quarterOfYear == 4
     check o.monthOfYear == 12
     check o.dayOfMonth == 31
     check o.weekOfYear == 1 # ISO week 1 of 2026
     check at(58 * 24.0).daysInMonth == 28 # February
+
+  test "ISO weeks around the new year":
+    check at(1.0, year = 2022).weekOfYear == 52 # Saturday 2022-01-01 is in ISO week 52 of 2021
+    check at(364 * 24.0 + 1, year = 2026).weekOfYear == 53 # Thursday 2026-12-31
+
+  test "first and last day of every month":
+    const firstDays = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+    const lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    for i in 0..11:
+      let
+        first = at(float(firstDays[i] - 1) * 24.0)
+        last = at(float(firstDays[i] + lengths[i] - 2) * 24.0)
+      check first.monthOfYear == float(i + 1)
+      check first.dayOfMonth == 1
+      check last.monthOfYear == float(i + 1)
+      check last.dayOfMonth == float(lengths[i])
+      check last.daysInMonth == float(lengths[i])
 
   test "accumulates over years with real weekdays":
     let y2 = at(8760.0) # 2026-01-01, a Thursday
