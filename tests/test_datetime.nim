@@ -1,6 +1,6 @@
 import std/unittest
 
-import ../src/datetime
+import ../src/datetime/datetime
 
 func at(time: float, mode = smAccumulate, year = 2025, start = 0.0, step = 1.0): DatetimeOutputs =
   datetimeOutputs(time, start, step, mode, year)

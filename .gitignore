@@ -14,7 +14,7 @@ nimble.develop
 nimbledeps/
 
 # Written by `nimble test`
-tests/*.dck
+tests/dck/
 
 # TRNSYS
 *.log

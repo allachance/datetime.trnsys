@@ -1,6 +1,8 @@
 ## TRNSYS Type3800: outputs the simulation time as an Excel serial datetime and calendar values.
 
-import ../vendor/trnsys
+{.used.} # Only adds TYPE3800 to the DLL exports; nothing imports a symbol from it.
+
+import ../../vendor/trnsys
 import datetime
 
 proc TYPE3800() {.cdecl, exportc: "TYPE3800", dynlib.} =

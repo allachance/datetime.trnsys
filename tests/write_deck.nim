@@ -1,4 +1,4 @@
-## Writes `test_deck.dck`, the deck that `test_deck.nim` runs, with TRNCode: `nimble test` runs it first.
+## Writes `dck/test_deck.dck`, the deck that `test_deck.nim` runs, with TRNCode: `nimble test` runs it first.
 ##
 ## Git ignores the deck. Run `nimble deploy` first: TRNCode reads the proforma installed in TRNSYS Studio.
 ## Its name does not start with `t`, or `nimble test` would run it as a test.
@@ -6,6 +6,8 @@
 import std/[os, sequtils, strutils]
 
 import ../vendor/trncode
+
+const DeckDir = currentSourcePath().parentDir / "dck"
 
 # From February 28 of a leap year to past the year end, where the two modes diverge.
 let deck = newDeck("Type3800 test: both modes")
@@ -33,4 +35,5 @@ let problems = deck.check()
 if problems.len > 0:
   quit("test_deck.dck: " & problems.join("\n"))
 
-echo "wrote ", deck.toDck(currentSourcePath().parentDir / "test_deck.dck")
+createDir DeckDir
+echo "wrote ", deck.toDck(DeckDir / "test_deck.dck")

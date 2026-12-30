@@ -14,7 +14,6 @@ taskRequires "test", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=l
 taskRequires "dist", "nimpy >= 0.2.1"
 taskRequires "deploy", "nimpy >= 0.2.1"
 taskRequires "example", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
-taskRequires "decks", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
 
 # Config
 type
@@ -24,14 +23,13 @@ type
     dirPrefix: string
 
 const
-  mainFile = "type3800.nim"
+  mainFile = "types.nim"
   dllFile = "datetime.dll"
   dllDir = "build/dll"
   cacheDir = "build/nimcache"
   scriptDir = "build/scripts"
   distDir = "dist"
   proformaDir = "build/proformas"
-  studioCategory = "Utility (Addons)/Datetime"
   zigcc = "scripts/zigcc.bat"
   target = "x86_64-windows-gnu"
   trnLib = "C:/TRNSYS18/Exe/TRNDll64.lib"
@@ -60,6 +58,7 @@ proc compileDll(mode: Mode) =
   args.add "--clang.linkerexe:" & zigcc
   args.add "--passC:--target=" & target
   args.add "--passL:--target=" & target
+  args.add "--passC:-ffp-exception-behavior=strict" # TRNSYS traps bad calculations: never do one ahead of its check.
   args.add "--passL:" & trnLib
   args.add "--nimcache:" & cacheDir & "/" & mode.name
   args.add "--out:" & dir & "/" & dllFile
@@ -89,17 +88,14 @@ proc runScript(file: string, packages: seq[string], args = "") =
 
 proc buildPackage() =
   if "version = \"" & version & "\"" notin readFile("trn.toml"):
-    quit("trn.toml version must match type3800.nimble: " & version)
+    quit("trn.toml version must match datetime.nimble: " & version)
   if dirExists(distDir):
     rmDir distDir
   if dirExists(proformaDir):
     rmDir proformaDir
 
   # trn mirrors this folder into Studio/Proformas, where subfolders are the categories.
-  let dir = proformaDir & "/" & studioCategory
-  mkDir dir
-  cpFile "assets/Type3800.bmp", dir & "/Type3800.bmp"
-  runScript("src/proforma.nim", @["nimpy"], "\"" & dir & "/Type3800.xmltmf\"")
+  runScript("src/proformas.nim", @["nimpy"], proformaDir)
 
   exec "trn build"
 
@@ -116,15 +112,8 @@ task deploy, "Build the trn package and install it":
   buildPackage()
   exec "trn install " & distDir & "/datetime-" & version & "-x64.trnpkg"
 
-proc runExample() =
-  runScript("examples/datetime.nim", @["nimpy", "trnrun"])
-
 task example, "Write the example deck, from the installed proforma, and run it":
-  runExample()
-
-task decks, "Write the example and test decks, from the installed proforma, and run the example":
-  runExample()
-  runScript("tests/write_deck.nim", @["nimpy"])
+  runScript("examples/datetime.nim", @["nimpy", "trnrun"])
 
 # Git ignores the test deck: write it before each run.
 before test:

@@ -1,4 +1,4 @@
-# Python environment for TRNCode, which vendor/trncode.nim calls through nimpy. The Type itself is built by type3800.nimble.
+# Python environment for TRNCode, which vendor/trncode.nim calls through nimpy. The Type itself is built by datetime.nimble.
 [project]
 name = "datetime-trnsys"
 version = "0"

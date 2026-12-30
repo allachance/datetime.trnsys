@@ -11,8 +11,10 @@ const
   InstalledDll = "C:/TRNSYS18/UserLib/ReleaseDLLs/datetime.dll"
   TestsDir = currentSourcePath().parentDir
   BuiltDll = TestsDir.parentDir / "build/dll/ReleaseDLLs/datetime.dll"
-  DllSources = ["src/type3800.nim", "src/datetime.nim", "vendor/trnsys.nim"]
-  ValidDeck = TestsDir / "test_deck.dck"
+  DllSources = ["src/types.nim", "src/datetime/type3800.nim", "src/datetime/datetime.nim",
+    "vendor/trnsys.nim"]
+  DeckDir = TestsDir / "dck"
+  ValidDeck = DeckDir / "test_deck.dck"
   RunsDir = TestsDir.parentDir / "build" / "tests" ## For the bad decks.
 
   Times = [1416.5, 1477.5, 1512.5, 8760.5]
@@ -120,8 +122,8 @@ suite "TRNSYS deck":
     require sim.succeeded == some(true)
     check sim.fatals == 0
     let
-      accumulate = readPrinter(TestsDir / "test_deck_accumulate.out")
-      loop = readPrinter(TestsDir / "test_deck_loop.out")
+      accumulate = readPrinter(DeckDir / "test_deck_accumulate.out")
+      loop = readPrinter(DeckDir / "test_deck_loop.out")
     check accumulate[Times[0]].len == Expected.len + 1 # And TIME.
     for (name, values) in Expected:
       for i, time in Times:

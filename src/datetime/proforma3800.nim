@@ -1,10 +1,6 @@
-## Writes the Type3800 proforma for TRNSYS 18 with TRNCode; `nimble dist` runs it with the path to write.
-##
-## Studio takes the icon from the Type3800.bmp beside the proforma.
+## Proforma of Type3800, which `src/proformas.nim` writes.
 
-import std/os
-
-import ../vendor/trncode
+import ../../vendor/trncode
 
 const
   Details =
@@ -22,7 +18,7 @@ const
     "weekday of January 1 of the reference year.\n" &
     " - To keep both calendars in line, choose a non-leap reference year."
 
-let datetime = newProforma(
+let proforma* = newProforma(
   name = "Datetime",
   typeNumber = 3800,
   author = "Alex Lachance",
@@ -73,36 +69,34 @@ const
   MonthOfSimulation = "Calendar month of the simulation: 1 in the start month, then 2, 3, ..."
   YearOfSimulation = "Calendar year of the simulation: 1 in the start year, then 2, 3, ..."
 
-datetime.add("parameter", "Mode", valueType = "integer", min = 1, max = 2, default = 1, definition = Mode)
-datetime.add("parameter", "Reference Year", valueType = "integer", min = 1901, max = 3000, default = 2025, definition = ReferenceYear)
+proforma.add("parameter", "Mode", valueType = "integer", min = 1, max = 2, default = 1, definition = Mode)
+proforma.add("parameter", "Reference Year", valueType = "integer", min = 1901, max = 3000, default = 2025, definition = ReferenceYear)
 
-datetime.add("output", "Excel Timestamp", valueType = "real", definition = ExcelTimestamp)
-datetime.add("output", "Unix Timestamp", valueType = "real", definition = UnixTimestamp)
-datetime.add("output", "Year", valueType = "integer", definition = Year)
-datetime.add("output", "Quarter of Year", valueType = "integer", definition = QuarterOfYear)
-datetime.add("output", "Season", valueType = "integer", definition = Season)
-datetime.add("output", "Month of Year", valueType = "integer", definition = MonthOfYear)
-datetime.add("output", "Week of Year", valueType = "integer", definition = WeekOfYear)
-datetime.add("output", "Day of Year", valueType = "integer", definition = DayOfYear)
-datetime.add("output", "Decimal Day of Year", valueType = "real", definition = DecimalDayOfYear)
-datetime.add("output", "Day of Month", valueType = "integer", definition = DayOfMonth)
-datetime.add("output", "Day of Week", valueType = "integer", definition = DayOfWeek)
-datetime.add("output", "Days in Month", valueType = "integer", definition = DaysInMonth)
-datetime.add("output", "Is Weekend", valueType = "integer", definition = IsWeekend)
-datetime.add("output", "Hour of Year", valueType = "real", definition = HourOfYear)
-datetime.add("output", "Hour of Day", valueType = "integer", definition = HourOfDay)
-datetime.add("output", "Decimal Hour of Day", valueType = "real", definition = DecimalHourOfDay)
-datetime.add("output", "Minute of Year", valueType = "real", definition = MinuteOfYear)
-datetime.add("output", "Minute of Day", valueType = "integer", definition = MinuteOfDay)
-datetime.add("output", "Minute of Hour", valueType = "integer", definition = MinuteOfHour)
-datetime.add("output", "Second of Minute", valueType = "integer", definition = SecondOfMinute)
-datetime.add("output", "Is New Day", valueType = "integer", definition = IsNewDay)
-datetime.add("output", "Is New Week", valueType = "integer", definition = IsNewWeek)
-datetime.add("output", "Is New Month", valueType = "integer", definition = IsNewMonth)
-datetime.add("output", "Is New Year", valueType = "integer", definition = IsNewYear)
-datetime.add("output", "Hour of Simulation", valueType = "real", definition = HourOfSimulation)
-datetime.add("output", "Day of Simulation", valueType = "integer", definition = DayOfSimulation)
-datetime.add("output", "Month of Simulation", valueType = "integer", definition = MonthOfSimulation)
-datetime.add("output", "Year of Simulation", valueType = "integer", definition = YearOfSimulation)
-
-echo "wrote ", datetime.toXmltmf(paramStr(1))
+proforma.add("output", "Excel Timestamp", valueType = "real", definition = ExcelTimestamp)
+proforma.add("output", "Unix Timestamp", valueType = "real", definition = UnixTimestamp)
+proforma.add("output", "Year", valueType = "integer", definition = Year)
+proforma.add("output", "Quarter of Year", valueType = "integer", definition = QuarterOfYear)
+proforma.add("output", "Season", valueType = "integer", definition = Season)
+proforma.add("output", "Month of Year", valueType = "integer", definition = MonthOfYear)
+proforma.add("output", "Week of Year", valueType = "integer", definition = WeekOfYear)
+proforma.add("output", "Day of Year", valueType = "integer", definition = DayOfYear)
+proforma.add("output", "Decimal Day of Year", valueType = "real", definition = DecimalDayOfYear)
+proforma.add("output", "Day of Month", valueType = "integer", definition = DayOfMonth)
+proforma.add("output", "Day of Week", valueType = "integer", definition = DayOfWeek)
+proforma.add("output", "Days in Month", valueType = "integer", definition = DaysInMonth)
+proforma.add("output", "Is Weekend", valueType = "integer", definition = IsWeekend)
+proforma.add("output", "Hour of Year", valueType = "real", definition = HourOfYear)
+proforma.add("output", "Hour of Day", valueType = "integer", definition = HourOfDay)
+proforma.add("output", "Decimal Hour of Day", valueType = "real", definition = DecimalHourOfDay)
+proforma.add("output", "Minute of Year", valueType = "real", definition = MinuteOfYear)
+proforma.add("output", "Minute of Day", valueType = "integer", definition = MinuteOfDay)
+proforma.add("output", "Minute of Hour", valueType = "integer", definition = MinuteOfHour)
+proforma.add("output", "Second of Minute", valueType = "integer", definition = SecondOfMinute)
+proforma.add("output", "Is New Day", valueType = "integer", definition = IsNewDay)
+proforma.add("output", "Is New Week", valueType = "integer", definition = IsNewWeek)
+proforma.add("output", "Is New Month", valueType = "integer", definition = IsNewMonth)
+proforma.add("output", "Is New Year", valueType = "integer", definition = IsNewYear)
+proforma.add("output", "Hour of Simulation", valueType = "real", definition = HourOfSimulation)
+proforma.add("output", "Day of Simulation", valueType = "integer", definition = DayOfSimulation)
+proforma.add("output", "Month of Simulation", valueType = "integer", definition = MonthOfSimulation)
+proforma.add("output", "Year of Simulation", valueType = "integer", definition = YearOfSimulation)
