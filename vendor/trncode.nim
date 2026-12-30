@@ -231,6 +231,13 @@ proc `[]=`*(self: Deck, name: string, value: int | float | string) =
   ## Sets a constant or equation variable, such as `STOP`.
   setItem(self.py, %name, %value)
 
+proc addEquations*(self: Deck, name: string, equations: openArray[(string, string)]) =
+  ## Adds a block of equations, each a name and its formula, such as `("Angle", "15 * TIME")`.
+  let values = newJObject()
+  for (variable, formula) in equations:
+    values[variable] = %formula
+  discard self.py.add_equations(name, values)
+
 proc addComponent*(self: Deck, proforma: string, name = ""): Component =
   ## Adds a component with its default values, from a proforma installed in Studio, such as `Type25c`.
   return Component(py: self.py.add_component(proforma, name = name))
@@ -286,6 +293,10 @@ proc connectItem(self: Values, key: JsonNode, output: Value) =
 proc `[]=`*(self: Values, key: int | string, output: Value) =
   ## Wires an input to an output of another component.
   self.connectItem(%key, output)
+
+proc `value=`*(self: Value, name: string) =
+  ## Connects an input to an equation, or to `TIME`, by its name.
+  self.py.value = name
 
 proc `initialValue=`*(self: Value, value: string) =
   ## Sets the initial value of a connected input, which is the column label for a printer.

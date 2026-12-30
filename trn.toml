@@ -10,6 +10,6 @@ readme = "README.md"
 license-files = ["LICENSE"]
 
 [x64]
-release-dll = "build/dll/ReleaseDLLs/type3800.dll"
-debug-dll = "build/dll/DebugDLLs/type3800.dll"
+release-dll = "build/dll/ReleaseDLLs/datetime.dll"
+debug-dll = "build/dll/DebugDLLs/datetime.dll"
 proformas = "build/proformas"

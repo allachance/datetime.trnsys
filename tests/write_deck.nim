@@ -1,6 +1,6 @@
-## Writes `test_deck.dck`, the deck that `test_deck.nim` runs, with TRNCode: `nimble decks`.
+## Writes `test_deck.dck`, the deck that `test_deck.nim` runs, with TRNCode: `nimble test` runs it first.
 ##
-## Run it after `nimble deploy`, and commit the deck: TRNCode reads the proforma installed in TRNSYS Studio.
+## Git ignores the deck. Run `nimble deploy` first: TRNCode reads the proforma installed in TRNSYS Studio.
 ## Its name does not start with `t`, or `nimble test` would run it as a test.
 
 import std/[os, sequtils, strutils]

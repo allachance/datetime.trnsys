@@ -9,8 +9,8 @@ srcDir = "src"
 
 # Dependencies
 requires "nim >= 2.2.12"
-taskRequires "test", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
-# For the scripts that call TRNCode, a Python package.
+# nimpy is for the scripts that call TRNCode, a Python package.
+taskRequires "test", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
 taskRequires "dist", "nimpy >= 0.2.1"
 taskRequires "deploy", "nimpy >= 0.2.1"
 taskRequires "example", "nimpy >= 0.2.1", "https://github.com/NRCan/TRNRun?subdir=libraries/nim >= 0.11.1"
@@ -24,8 +24,8 @@ type
     dirPrefix: string
 
 const
-  dllName = "type3800"
-  dllFile = dllName & ".dll"
+  mainFile = "type3800.nim"
+  dllFile = "datetime.dll"
   dllDir = "build/dll"
   cacheDir = "build/nimcache"
   scriptDir = "build/scripts"
@@ -64,7 +64,7 @@ proc compileDll(mode: Mode) =
   args.add "--nimcache:" & cacheDir & "/" & mode.name
   args.add "--out:" & dir & "/" & dllFile
   args.add mode.flags
-  args.add srcDir & "/" & dllName & ".nim"
+  args.add srcDir & "/" & mainFile
 
   exec args.join(" ")
 
@@ -124,6 +124,10 @@ task example, "Write the example deck, from the installed proforma, and run it":
 
 task decks, "Write the example and test decks, from the installed proforma, and run the example":
   runExample()
+  runScript("tests/write_deck.nim", @["nimpy"])
+
+# Git ignores the test deck: write it before each run.
+before test:
   runScript("tests/write_deck.nim", @["nimpy"])
 
 task release64, "Build the 64-bit release DLL":

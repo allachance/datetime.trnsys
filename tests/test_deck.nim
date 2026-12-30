@@ -1,5 +1,6 @@
 ## Runs decks in TRNSYS, which loads the installed Type3800: run `nimble deploy` first.
-## The trnrun library downloads its own executables on first use. `nimble decks` writes the valid deck.
+## `nimble test` writes the valid deck before each run, with `write_deck.nim`: git ignores it.
+## The trnrun library downloads its own executables on first use.
 
 import std/[math, os, strformat, strutils, tables, times, unittest]
 
@@ -7,9 +8,9 @@ import trnrun
 
 const
   TrnExe = "C:/TRNSYS18/Exe/TrnEXE64.exe"
-  InstalledDll = "C:/TRNSYS18/UserLib/ReleaseDLLs/type3800.dll"
+  InstalledDll = "C:/TRNSYS18/UserLib/ReleaseDLLs/datetime.dll"
   TestsDir = currentSourcePath().parentDir
-  BuiltDll = TestsDir.parentDir / "build/dll/ReleaseDLLs/type3800.dll"
+  BuiltDll = TestsDir.parentDir / "build/dll/ReleaseDLLs/datetime.dll"
   DllSources = ["src/type3800.nim", "src/datetime.nim", "vendor/trnsys.nim"]
   ValidDeck = TestsDir / "test_deck.dck"
   RunsDir = TestsDir.parentDir / "build" / "tests" ## For the bad decks.
